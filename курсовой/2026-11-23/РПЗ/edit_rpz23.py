@@ -184,6 +184,15 @@ _bullet(_b[0], "– Сформулированы техническое зада
 _bullet(_b[-1], "– Детали напечатаны (FDM), прототип собран.")
 print("  заключение: +2 пункта")
 
+# Корнеев 28.11: τmax (срез кулисы по Журавскому) убрать: абзац «Проверка среза…», формулу под ним и строку табл. 17
+_ps = d.paragraphs
+_i = next(i for i, q in enumerate(_ps) if q.text.startswith("Проверка среза по формуле Журавского"))
+for q in (_ps[_i + 1], _ps[_i]):
+    q._p.getparent().remove(q._p)
+_rows = [r for t in d.tables for r in t.rows if r.cells[0].text.startswith("Кулиса, участок O")]
+assert len(_rows) == 1, len(_rows)
+_rows[0]._tr.getparent().remove(_rows[0]._tr)
+print("  τmax: абзац, формула и строка табл. 17 убраны")
 PAGES = os.environ.get("UKP_PAGES", "50")
 # 24.11: объём в задании — после вставки формул п. 6.3 (rpz_kin_insert.py) 50 листов; презентация — 15 слайдов
 for p in d.paragraphs:
