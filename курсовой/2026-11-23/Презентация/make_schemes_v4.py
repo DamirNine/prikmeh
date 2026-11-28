@@ -99,6 +99,8 @@ def scheme(values, name):
         return D
 
     O = np.zeros(2)
+    # линия φн — до верхней направляющей (Корнеев 28.11), иначе пересекает её
+    LN_N = (yD(PH_N) + (STONE[1] / 2) / cos(radians(PH_N)) + 0.45 - 0.3) / (L_S * sin(radians(PH_N)))
     yD_ = yD
     # оси xOy — как в презентации и РПЗ
     arrow((-0.2, 0), (8.6, 0), lw=0.9, ms=12); ax.text(8.6, -0.28, "x", fontsize=19, ha="center", va="top", style="italic")
@@ -110,7 +112,7 @@ def scheme(values, name):
     ax.text(-1.45, -0.95, "0", fontsize=18, ha="center", va="center", weight="bold")
 
     if values:                                   # крайние положения кулисы и камня
-        for ph, ln in ((PH_N, 1.0), (PH_K, 0.8)):
+        for ph, ln in ((PH_N, LN_N), (PH_K, 0.8)):
             line(O, ln * L_S * u(ph), lw=THIN, ls=PHANTOM, z=2)
             stone(ph, False)
     Kp = L_S * u(PH)
@@ -132,7 +134,7 @@ def scheme(values, name):
     line((E_S, D[1] + (STONE[1] / 2) / cos(radians(PH))), (E_S, u1 + 0.45))
     ground((E_S - 0.3, u1), (E_S - 0.3, u0), (-1, 0), n=5)
     ground((E_S + 0.3, u1), (E_S + 0.3, u0), (1, 0), n=5)
-    ax.text(E_S + 0.9, (u0 + u1) / 2, "0", fontsize=18, ha="left", va="center", weight="bold")
+    ax.text(E_S - 0.9, (u0 + u1) / 2, "0", fontsize=18, ha="right", va="center", weight="bold")
 
     # обозначения кинематических пар (как на образце)
     ax.text(0.3, -0.42, "O", fontsize=21, ha="left", va="center", weight="bold")   # индексы пар убраны (Корнеев 23:26)
@@ -152,11 +154,14 @@ def scheme(values, name):
     ax.add_patch(Arc(O, 2.6, 2.6, theta1=0, theta2=PH, color=K_, lw=0.9, zorder=4))
     ax.text(1.6 * cos(radians(PH / 2)), 1.6 * sin(radians(PH / 2)), r"$\varphi$", fontsize=21, ha="center", va="center")
     if values:
-        for ph, ln, lab, val in ((PH_N, 1.0, r"\varphi_{\mathrm{н}}", PH_N), (PH_K, 0.8, r"\varphi_{\mathrm{к}}", PH_K)):
+        for ph, ln, lab, val in ((PH_N, LN_N, r"\varphi_{\mathrm{н}}", PH_N), (PH_K, 0.8, r"\varphi_{\mathrm{к}}", PH_K)):
             side = 1 if ph > 45 else -1
             t = rf"${lab}$ = {val:.1f}°".replace(".", ",")
-            ax.text(*((ln - 0.1) * L_S * u(ph) + 0.36 * side * nrm(ph)), t, fontsize=17, ha="center", va="center",
-                    rotation=ph, rotation_mode="anchor")
+            if ph == PH_N:                           # 28.11: подпись φн — слева от конца укороченной линии, горизонтально
+                ax.text(*(ln * L_S * u(ph) + np.array([-0.85, -0.12])), t, fontsize=17, ha="right", va="center")
+            else:
+                ax.text(*((ln - 0.1) * L_S * u(ph) + 0.36 * side * nrm(ph)), t, fontsize=17, ha="center", va="center",
+                        rotation=ph, rotation_mode="anchor")
         ax.text(*(0.79 * Kp - 0.34 * nrm(PH)), "L = OK = 500 мм", fontsize=13, rotation=PH, ha="center", va="center",
                 rotation_mode="anchor")
         Bn, Bk = np.array([E_S, yD(PH_N)]), np.array([E_S, yD(PH_K)])
